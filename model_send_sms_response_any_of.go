@@ -21,8 +21,9 @@ var _ MappedNullable = &SendSmsResponseAnyOf{}
 
 // SendSmsResponseAnyOf Success response for `POST /sms`.
 type SendSmsResponseAnyOf struct {
-	TrackingId string   `json:"trackingId"`
-	Messages   []string `json:"messages"`
+	TrackingId string `json:"trackingId"`
+	// Warnings about this send. Empty when the text was accepted.
+	Messages []string `json:"messages"`
 }
 
 type _SendSmsResponseAnyOf SendSmsResponseAnyOf
