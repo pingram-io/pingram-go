@@ -1312,7 +1312,7 @@ func (r ApiBroadcastsResumeRequest) Execute() (*BroadcastResponse, *http.Respons
 /*
 BroadcastsResume Resume a paused email broadcast
 
-Resume a paused email broadcast. Continues sending remaining recipients. Broadcasts paused for spam content cannot be resumed.
+Resume a paused email broadcast. Continues sending remaining recipients. Broadcasts paused for spam content or a deliverability review cannot be resumed.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param broadcastId Broadcast ID
