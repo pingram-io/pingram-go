@@ -19,10 +19,20 @@ import (
 // checks if the GetUsersResponseUsersInnerEmailSuppressionStatus type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetUsersResponseUsersInnerEmailSuppressionStatus{}
 
-// GetUsersResponseUsersInnerEmailSuppressionStatus Bounce or complaint status if email was suppressed. Read-only.
+// GetUsersResponseUsersInnerEmailSuppressionStatus Bounce or complaint that is keeping mail from this address. Read-only. `unknown` means the address is suppressed and the original cause was not kept.
 type GetUsersResponseUsersInnerEmailSuppressionStatus struct {
-	Reason  string                 `json:"reason"`
-	Details map[string]interface{} `json:"details"`
+	// Why mail to this address is suppressed.
+	Reason string `json:"reason"`
+	// When the bounce or complaint happened.
+	At *string `json:"at,omitempty"`
+	// Tracking id of the message that caused this suppression.
+	TrackingId *string `json:"trackingId,omitempty"`
+	// Status the recipient's mail server reported, such as 5.1.1.
+	SmtpStatus *string `json:"smtpStatus,omitempty"`
+	// What the recipient's mail server sent back.
+	ServerMessage *string `json:"serverMessage,omitempty"`
+	// More specific cause reported for this address.
+	Category *string `json:"category,omitempty"`
 }
 
 type _GetUsersResponseUsersInnerEmailSuppressionStatus GetUsersResponseUsersInnerEmailSuppressionStatus
@@ -31,10 +41,9 @@ type _GetUsersResponseUsersInnerEmailSuppressionStatus GetUsersResponseUsersInne
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetUsersResponseUsersInnerEmailSuppressionStatus(reason string, details map[string]interface{}) *GetUsersResponseUsersInnerEmailSuppressionStatus {
+func NewGetUsersResponseUsersInnerEmailSuppressionStatus(reason string) *GetUsersResponseUsersInnerEmailSuppressionStatus {
 	this := GetUsersResponseUsersInnerEmailSuppressionStatus{}
 	this.Reason = reason
-	this.Details = details
 	return &this
 }
 
@@ -70,28 +79,164 @@ func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) SetReason(v string) {
 	o.Reason = v
 }
 
-// GetDetails returns the Details field value
-func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetDetails() map[string]interface{} {
-	if o == nil {
-		var ret map[string]interface{}
+// GetAt returns the At field value if set, zero value otherwise.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetAt() string {
+	if o == nil || IsNil(o.At) {
+		var ret string
 		return ret
 	}
-
-	return o.Details
+	return *o.At
 }
 
-// GetDetailsOk returns a tuple with the Details field value
+// GetAtOk returns a tuple with the At field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetDetailsOk() (map[string]interface{}, bool) {
-	if o == nil {
-		return map[string]interface{}{}, false
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetAtOk() (*string, bool) {
+	if o == nil || IsNil(o.At) {
+		return nil, false
 	}
-	return o.Details, true
+	return o.At, true
 }
 
-// SetDetails sets field value
-func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) SetDetails(v map[string]interface{}) {
-	o.Details = v
+// HasAt returns a boolean if a field has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) HasAt() bool {
+	if o != nil && !IsNil(o.At) {
+		return true
+	}
+
+	return false
+}
+
+// SetAt gets a reference to the given string and assigns it to the At field.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) SetAt(v string) {
+	o.At = &v
+}
+
+// GetTrackingId returns the TrackingId field value if set, zero value otherwise.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetTrackingId() string {
+	if o == nil || IsNil(o.TrackingId) {
+		var ret string
+		return ret
+	}
+	return *o.TrackingId
+}
+
+// GetTrackingIdOk returns a tuple with the TrackingId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetTrackingIdOk() (*string, bool) {
+	if o == nil || IsNil(o.TrackingId) {
+		return nil, false
+	}
+	return o.TrackingId, true
+}
+
+// HasTrackingId returns a boolean if a field has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) HasTrackingId() bool {
+	if o != nil && !IsNil(o.TrackingId) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrackingId gets a reference to the given string and assigns it to the TrackingId field.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) SetTrackingId(v string) {
+	o.TrackingId = &v
+}
+
+// GetSmtpStatus returns the SmtpStatus field value if set, zero value otherwise.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetSmtpStatus() string {
+	if o == nil || IsNil(o.SmtpStatus) {
+		var ret string
+		return ret
+	}
+	return *o.SmtpStatus
+}
+
+// GetSmtpStatusOk returns a tuple with the SmtpStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetSmtpStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.SmtpStatus) {
+		return nil, false
+	}
+	return o.SmtpStatus, true
+}
+
+// HasSmtpStatus returns a boolean if a field has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) HasSmtpStatus() bool {
+	if o != nil && !IsNil(o.SmtpStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetSmtpStatus gets a reference to the given string and assigns it to the SmtpStatus field.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) SetSmtpStatus(v string) {
+	o.SmtpStatus = &v
+}
+
+// GetServerMessage returns the ServerMessage field value if set, zero value otherwise.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetServerMessage() string {
+	if o == nil || IsNil(o.ServerMessage) {
+		var ret string
+		return ret
+	}
+	return *o.ServerMessage
+}
+
+// GetServerMessageOk returns a tuple with the ServerMessage field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetServerMessageOk() (*string, bool) {
+	if o == nil || IsNil(o.ServerMessage) {
+		return nil, false
+	}
+	return o.ServerMessage, true
+}
+
+// HasServerMessage returns a boolean if a field has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) HasServerMessage() bool {
+	if o != nil && !IsNil(o.ServerMessage) {
+		return true
+	}
+
+	return false
+}
+
+// SetServerMessage gets a reference to the given string and assigns it to the ServerMessage field.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) SetServerMessage(v string) {
+	o.ServerMessage = &v
+}
+
+// GetCategory returns the Category field value if set, zero value otherwise.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetCategory() string {
+	if o == nil || IsNil(o.Category) {
+		var ret string
+		return ret
+	}
+	return *o.Category
+}
+
+// GetCategoryOk returns a tuple with the Category field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) GetCategoryOk() (*string, bool) {
+	if o == nil || IsNil(o.Category) {
+		return nil, false
+	}
+	return o.Category, true
+}
+
+// HasCategory returns a boolean if a field has been set.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) HasCategory() bool {
+	if o != nil && !IsNil(o.Category) {
+		return true
+	}
+
+	return false
+}
+
+// SetCategory gets a reference to the given string and assigns it to the Category field.
+func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) SetCategory(v string) {
+	o.Category = &v
 }
 
 func (o GetUsersResponseUsersInnerEmailSuppressionStatus) MarshalJSON() ([]byte, error) {
@@ -105,7 +250,21 @@ func (o GetUsersResponseUsersInnerEmailSuppressionStatus) MarshalJSON() ([]byte,
 func (o GetUsersResponseUsersInnerEmailSuppressionStatus) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["reason"] = o.Reason
-	toSerialize["details"] = o.Details
+	if !IsNil(o.At) {
+		toSerialize["at"] = o.At
+	}
+	if !IsNil(o.TrackingId) {
+		toSerialize["trackingId"] = o.TrackingId
+	}
+	if !IsNil(o.SmtpStatus) {
+		toSerialize["smtpStatus"] = o.SmtpStatus
+	}
+	if !IsNil(o.ServerMessage) {
+		toSerialize["serverMessage"] = o.ServerMessage
+	}
+	if !IsNil(o.Category) {
+		toSerialize["category"] = o.Category
+	}
 	return toSerialize, nil
 }
 
@@ -115,7 +274,6 @@ func (o *GetUsersResponseUsersInnerEmailSuppressionStatus) UnmarshalJSON(data []
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"reason",
-		"details",
 	}
 
 	allProperties := make(map[string]interface{})

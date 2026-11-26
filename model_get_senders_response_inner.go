@@ -14,32 +14,31 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"time"
 )
 
 // checks if the GetSendersResponseInner type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &GetSendersResponseInner{}
 
-// GetSendersResponseInner struct for GetSendersResponseInner
+// GetSendersResponseInner A domain saved on this account.
 type GetSendersResponseInner struct {
-	// What is still missing before new mail can use the tracking subdomain.
-	WaitingFor           *string                                     `json:"waitingFor,omitempty"`
-	Sender               string                                      `json:"sender"`
-	Status               string                                      `json:"status"`
-	LastSync             time.Time                                   `json:"lastSync"`
-	VerificationTokens   []string                                    `json:"verificationTokens,omitempty"`
-	MailFromDomainStatus *string                                     `json:"mailFromDomainStatus,omitempty"`
-	CreatedAt            string                                      `json:"createdAt"`
-	PrivateDKIMKey       *string                                     `json:"privateDKIMKey,omitempty"`
-	ReminderSentAt       *string                                     `json:"reminderSentAt,omitempty"`
-	Selector             string                                      `json:"selector"`
-	VerificationRecords  *GetSendersResponseInnerVerificationRecords `json:"verificationRecords,omitempty"`
-	// Subdomain recipients see on click tracking, the open pixel, and the unsubscribe page, such as links.
+	// Domain name, such as mail.example.com.
+	Domain string `json:"domain"`
+	// Whether sending from this domain is not started, waiting, verified, temporarily failing, or failed. Mail goes out when this is `SUCCESS` or `TEMPORARY_FAILURE`.
+	Status string `json:"status"`
+	// Whether this domain is set to receive mail. This is your choice, not the MX record.
+	Inbound bool `json:"inbound"`
+	// Whether new mail from this domain records opens. This is your choice, not the tracking host.
+	OpenTracking bool `json:"openTracking"`
+	// Whether new mail from this domain records link clicks. This is your choice, not the tracking host.
+	ClickTracking bool `json:"clickTracking"`
+	// Host label for tracked links, such as links. Absent until tracking has a host.
 	TrackingSubdomain *string `json:"trackingSubdomain,omitempty"`
-	// Whether tracked links on this subdomain are not started, waiting, active, or failed.
-	TrackingStatus *string `json:"trackingStatus,omitempty"`
-	// Why tracked links on this subdomain are not active, when setup did not succeed.
-	TrackingFailureReason *string `json:"trackingFailureReason,omitempty"`
+	// DNS records to publish for this domain. Every record we can show is listed. `expected` is false when the current settings do not need it. `status` is the row to show.
+	DnsRecords []GetSendersResponseInnerDnsRecordsInner `json:"dnsRecords"`
+	// Plain summary of sending, receiving, and tracking. Names each record and whether it is verified, waiting, missing, or turned off.
+	Detail string `json:"detail"`
+	// When this domain was added.
+	CreatedAt string `json:"createdAt"`
 }
 
 type _GetSendersResponseInner GetSendersResponseInner
@@ -48,13 +47,16 @@ type _GetSendersResponseInner GetSendersResponseInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetSendersResponseInner(sender string, status string, lastSync time.Time, createdAt string, selector string) *GetSendersResponseInner {
+func NewGetSendersResponseInner(domain string, status string, inbound bool, openTracking bool, clickTracking bool, dnsRecords []GetSendersResponseInnerDnsRecordsInner, detail string, createdAt string) *GetSendersResponseInner {
 	this := GetSendersResponseInner{}
-	this.Sender = sender
+	this.Domain = domain
 	this.Status = status
-	this.LastSync = lastSync
+	this.Inbound = inbound
+	this.OpenTracking = openTracking
+	this.ClickTracking = clickTracking
+	this.DnsRecords = dnsRecords
+	this.Detail = detail
 	this.CreatedAt = createdAt
-	this.Selector = selector
 	return &this
 }
 
@@ -66,60 +68,28 @@ func NewGetSendersResponseInnerWithDefaults() *GetSendersResponseInner {
 	return &this
 }
 
-// GetWaitingFor returns the WaitingFor field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetWaitingFor() string {
-	if o == nil || IsNil(o.WaitingFor) {
-		var ret string
-		return ret
-	}
-	return *o.WaitingFor
-}
-
-// GetWaitingForOk returns a tuple with the WaitingFor field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetWaitingForOk() (*string, bool) {
-	if o == nil || IsNil(o.WaitingFor) {
-		return nil, false
-	}
-	return o.WaitingFor, true
-}
-
-// HasWaitingFor returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasWaitingFor() bool {
-	if o != nil && !IsNil(o.WaitingFor) {
-		return true
-	}
-
-	return false
-}
-
-// SetWaitingFor gets a reference to the given string and assigns it to the WaitingFor field.
-func (o *GetSendersResponseInner) SetWaitingFor(v string) {
-	o.WaitingFor = &v
-}
-
-// GetSender returns the Sender field value
-func (o *GetSendersResponseInner) GetSender() string {
+// GetDomain returns the Domain field value
+func (o *GetSendersResponseInner) GetDomain() string {
 	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Sender
+	return o.Domain
 }
 
-// GetSenderOk returns a tuple with the Sender field value
+// GetDomainOk returns a tuple with the Domain field value
 // and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetSenderOk() (*string, bool) {
+func (o *GetSendersResponseInner) GetDomainOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Sender, true
+	return &o.Domain, true
 }
 
-// SetSender sets field value
-func (o *GetSendersResponseInner) SetSender(v string) {
-	o.Sender = v
+// SetDomain sets field value
+func (o *GetSendersResponseInner) SetDomain(v string) {
+	o.Domain = v
 }
 
 // GetStatus returns the Status field value
@@ -146,236 +116,76 @@ func (o *GetSendersResponseInner) SetStatus(v string) {
 	o.Status = v
 }
 
-// GetLastSync returns the LastSync field value
-func (o *GetSendersResponseInner) GetLastSync() time.Time {
+// GetInbound returns the Inbound field value
+func (o *GetSendersResponseInner) GetInbound() bool {
 	if o == nil {
-		var ret time.Time
+		var ret bool
 		return ret
 	}
 
-	return o.LastSync
+	return o.Inbound
 }
 
-// GetLastSyncOk returns a tuple with the LastSync field value
+// GetInboundOk returns a tuple with the Inbound field value
 // and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetLastSyncOk() (*time.Time, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.LastSync, true
-}
-
-// SetLastSync sets field value
-func (o *GetSendersResponseInner) SetLastSync(v time.Time) {
-	o.LastSync = v
-}
-
-// GetVerificationTokens returns the VerificationTokens field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetVerificationTokens() []string {
-	if o == nil || IsNil(o.VerificationTokens) {
-		var ret []string
-		return ret
-	}
-	return o.VerificationTokens
-}
-
-// GetVerificationTokensOk returns a tuple with the VerificationTokens field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetVerificationTokensOk() ([]string, bool) {
-	if o == nil || IsNil(o.VerificationTokens) {
-		return nil, false
-	}
-	return o.VerificationTokens, true
-}
-
-// HasVerificationTokens returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasVerificationTokens() bool {
-	if o != nil && !IsNil(o.VerificationTokens) {
-		return true
-	}
-
-	return false
-}
-
-// SetVerificationTokens gets a reference to the given []string and assigns it to the VerificationTokens field.
-func (o *GetSendersResponseInner) SetVerificationTokens(v []string) {
-	o.VerificationTokens = v
-}
-
-// GetMailFromDomainStatus returns the MailFromDomainStatus field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetMailFromDomainStatus() string {
-	if o == nil || IsNil(o.MailFromDomainStatus) {
-		var ret string
-		return ret
-	}
-	return *o.MailFromDomainStatus
-}
-
-// GetMailFromDomainStatusOk returns a tuple with the MailFromDomainStatus field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetMailFromDomainStatusOk() (*string, bool) {
-	if o == nil || IsNil(o.MailFromDomainStatus) {
-		return nil, false
-	}
-	return o.MailFromDomainStatus, true
-}
-
-// HasMailFromDomainStatus returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasMailFromDomainStatus() bool {
-	if o != nil && !IsNil(o.MailFromDomainStatus) {
-		return true
-	}
-
-	return false
-}
-
-// SetMailFromDomainStatus gets a reference to the given string and assigns it to the MailFromDomainStatus field.
-func (o *GetSendersResponseInner) SetMailFromDomainStatus(v string) {
-	o.MailFromDomainStatus = &v
-}
-
-// GetCreatedAt returns the CreatedAt field value
-func (o *GetSendersResponseInner) GetCreatedAt() string {
-	if o == nil {
-		var ret string
-		return ret
-	}
-
-	return o.CreatedAt
-}
-
-// GetCreatedAtOk returns a tuple with the CreatedAt field value
-// and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetCreatedAtOk() (*string, bool) {
+func (o *GetSendersResponseInner) GetInboundOk() (*bool, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.CreatedAt, true
+	return &o.Inbound, true
 }
 
-// SetCreatedAt sets field value
-func (o *GetSendersResponseInner) SetCreatedAt(v string) {
-	o.CreatedAt = v
+// SetInbound sets field value
+func (o *GetSendersResponseInner) SetInbound(v bool) {
+	o.Inbound = v
 }
 
-// GetPrivateDKIMKey returns the PrivateDKIMKey field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetPrivateDKIMKey() string {
-	if o == nil || IsNil(o.PrivateDKIMKey) {
-		var ret string
-		return ret
-	}
-	return *o.PrivateDKIMKey
-}
-
-// GetPrivateDKIMKeyOk returns a tuple with the PrivateDKIMKey field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetPrivateDKIMKeyOk() (*string, bool) {
-	if o == nil || IsNil(o.PrivateDKIMKey) {
-		return nil, false
-	}
-	return o.PrivateDKIMKey, true
-}
-
-// HasPrivateDKIMKey returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasPrivateDKIMKey() bool {
-	if o != nil && !IsNil(o.PrivateDKIMKey) {
-		return true
-	}
-
-	return false
-}
-
-// SetPrivateDKIMKey gets a reference to the given string and assigns it to the PrivateDKIMKey field.
-func (o *GetSendersResponseInner) SetPrivateDKIMKey(v string) {
-	o.PrivateDKIMKey = &v
-}
-
-// GetReminderSentAt returns the ReminderSentAt field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetReminderSentAt() string {
-	if o == nil || IsNil(o.ReminderSentAt) {
-		var ret string
-		return ret
-	}
-	return *o.ReminderSentAt
-}
-
-// GetReminderSentAtOk returns a tuple with the ReminderSentAt field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetReminderSentAtOk() (*string, bool) {
-	if o == nil || IsNil(o.ReminderSentAt) {
-		return nil, false
-	}
-	return o.ReminderSentAt, true
-}
-
-// HasReminderSentAt returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasReminderSentAt() bool {
-	if o != nil && !IsNil(o.ReminderSentAt) {
-		return true
-	}
-
-	return false
-}
-
-// SetReminderSentAt gets a reference to the given string and assigns it to the ReminderSentAt field.
-func (o *GetSendersResponseInner) SetReminderSentAt(v string) {
-	o.ReminderSentAt = &v
-}
-
-// GetSelector returns the Selector field value
-func (o *GetSendersResponseInner) GetSelector() string {
+// GetOpenTracking returns the OpenTracking field value
+func (o *GetSendersResponseInner) GetOpenTracking() bool {
 	if o == nil {
-		var ret string
+		var ret bool
 		return ret
 	}
 
-	return o.Selector
+	return o.OpenTracking
 }
 
-// GetSelectorOk returns a tuple with the Selector field value
+// GetOpenTrackingOk returns a tuple with the OpenTracking field value
 // and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetSelectorOk() (*string, bool) {
+func (o *GetSendersResponseInner) GetOpenTrackingOk() (*bool, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Selector, true
+	return &o.OpenTracking, true
 }
 
-// SetSelector sets field value
-func (o *GetSendersResponseInner) SetSelector(v string) {
-	o.Selector = v
+// SetOpenTracking sets field value
+func (o *GetSendersResponseInner) SetOpenTracking(v bool) {
+	o.OpenTracking = v
 }
 
-// GetVerificationRecords returns the VerificationRecords field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetVerificationRecords() GetSendersResponseInnerVerificationRecords {
-	if o == nil || IsNil(o.VerificationRecords) {
-		var ret GetSendersResponseInnerVerificationRecords
+// GetClickTracking returns the ClickTracking field value
+func (o *GetSendersResponseInner) GetClickTracking() bool {
+	if o == nil {
+		var ret bool
 		return ret
 	}
-	return *o.VerificationRecords
+
+	return o.ClickTracking
 }
 
-// GetVerificationRecordsOk returns a tuple with the VerificationRecords field value if set, nil otherwise
+// GetClickTrackingOk returns a tuple with the ClickTracking field value
 // and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetVerificationRecordsOk() (*GetSendersResponseInnerVerificationRecords, bool) {
-	if o == nil || IsNil(o.VerificationRecords) {
+func (o *GetSendersResponseInner) GetClickTrackingOk() (*bool, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.VerificationRecords, true
+	return &o.ClickTracking, true
 }
 
-// HasVerificationRecords returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasVerificationRecords() bool {
-	if o != nil && !IsNil(o.VerificationRecords) {
-		return true
-	}
-
-	return false
-}
-
-// SetVerificationRecords gets a reference to the given GetSendersResponseInnerVerificationRecords and assigns it to the VerificationRecords field.
-func (o *GetSendersResponseInner) SetVerificationRecords(v GetSendersResponseInnerVerificationRecords) {
-	o.VerificationRecords = &v
+// SetClickTracking sets field value
+func (o *GetSendersResponseInner) SetClickTracking(v bool) {
+	o.ClickTracking = v
 }
 
 // GetTrackingSubdomain returns the TrackingSubdomain field value if set, zero value otherwise.
@@ -410,68 +220,76 @@ func (o *GetSendersResponseInner) SetTrackingSubdomain(v string) {
 	o.TrackingSubdomain = &v
 }
 
-// GetTrackingStatus returns the TrackingStatus field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetTrackingStatus() string {
-	if o == nil || IsNil(o.TrackingStatus) {
+// GetDnsRecords returns the DnsRecords field value
+func (o *GetSendersResponseInner) GetDnsRecords() []GetSendersResponseInnerDnsRecordsInner {
+	if o == nil {
+		var ret []GetSendersResponseInnerDnsRecordsInner
+		return ret
+	}
+
+	return o.DnsRecords
+}
+
+// GetDnsRecordsOk returns a tuple with the DnsRecords field value
+// and a boolean to check if the value has been set.
+func (o *GetSendersResponseInner) GetDnsRecordsOk() ([]GetSendersResponseInnerDnsRecordsInner, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DnsRecords, true
+}
+
+// SetDnsRecords sets field value
+func (o *GetSendersResponseInner) SetDnsRecords(v []GetSendersResponseInnerDnsRecordsInner) {
+	o.DnsRecords = v
+}
+
+// GetDetail returns the Detail field value
+func (o *GetSendersResponseInner) GetDetail() string {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.TrackingStatus
+
+	return o.Detail
 }
 
-// GetTrackingStatusOk returns a tuple with the TrackingStatus field value if set, nil otherwise
+// GetDetailOk returns a tuple with the Detail field value
 // and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetTrackingStatusOk() (*string, bool) {
-	if o == nil || IsNil(o.TrackingStatus) {
+func (o *GetSendersResponseInner) GetDetailOk() (*string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.TrackingStatus, true
+	return &o.Detail, true
 }
 
-// HasTrackingStatus returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasTrackingStatus() bool {
-	if o != nil && !IsNil(o.TrackingStatus) {
-		return true
-	}
-
-	return false
+// SetDetail sets field value
+func (o *GetSendersResponseInner) SetDetail(v string) {
+	o.Detail = v
 }
 
-// SetTrackingStatus gets a reference to the given string and assigns it to the TrackingStatus field.
-func (o *GetSendersResponseInner) SetTrackingStatus(v string) {
-	o.TrackingStatus = &v
-}
-
-// GetTrackingFailureReason returns the TrackingFailureReason field value if set, zero value otherwise.
-func (o *GetSendersResponseInner) GetTrackingFailureReason() string {
-	if o == nil || IsNil(o.TrackingFailureReason) {
+// GetCreatedAt returns the CreatedAt field value
+func (o *GetSendersResponseInner) GetCreatedAt() string {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.TrackingFailureReason
+
+	return o.CreatedAt
 }
 
-// GetTrackingFailureReasonOk returns a tuple with the TrackingFailureReason field value if set, nil otherwise
+// GetCreatedAtOk returns a tuple with the CreatedAt field value
 // and a boolean to check if the value has been set.
-func (o *GetSendersResponseInner) GetTrackingFailureReasonOk() (*string, bool) {
-	if o == nil || IsNil(o.TrackingFailureReason) {
+func (o *GetSendersResponseInner) GetCreatedAtOk() (*string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.TrackingFailureReason, true
+	return &o.CreatedAt, true
 }
 
-// HasTrackingFailureReason returns a boolean if a field has been set.
-func (o *GetSendersResponseInner) HasTrackingFailureReason() bool {
-	if o != nil && !IsNil(o.TrackingFailureReason) {
-		return true
-	}
-
-	return false
-}
-
-// SetTrackingFailureReason gets a reference to the given string and assigns it to the TrackingFailureReason field.
-func (o *GetSendersResponseInner) SetTrackingFailureReason(v string) {
-	o.TrackingFailureReason = &v
+// SetCreatedAt sets field value
+func (o *GetSendersResponseInner) SetCreatedAt(v string) {
+	o.CreatedAt = v
 }
 
 func (o GetSendersResponseInner) MarshalJSON() ([]byte, error) {
@@ -484,38 +302,17 @@ func (o GetSendersResponseInner) MarshalJSON() ([]byte, error) {
 
 func (o GetSendersResponseInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.WaitingFor) {
-		toSerialize["waitingFor"] = o.WaitingFor
-	}
-	toSerialize["sender"] = o.Sender
+	toSerialize["domain"] = o.Domain
 	toSerialize["status"] = o.Status
-	toSerialize["lastSync"] = o.LastSync
-	if !IsNil(o.VerificationTokens) {
-		toSerialize["verificationTokens"] = o.VerificationTokens
-	}
-	if !IsNil(o.MailFromDomainStatus) {
-		toSerialize["mailFromDomainStatus"] = o.MailFromDomainStatus
-	}
-	toSerialize["createdAt"] = o.CreatedAt
-	if !IsNil(o.PrivateDKIMKey) {
-		toSerialize["privateDKIMKey"] = o.PrivateDKIMKey
-	}
-	if !IsNil(o.ReminderSentAt) {
-		toSerialize["reminderSentAt"] = o.ReminderSentAt
-	}
-	toSerialize["selector"] = o.Selector
-	if !IsNil(o.VerificationRecords) {
-		toSerialize["verificationRecords"] = o.VerificationRecords
-	}
+	toSerialize["inbound"] = o.Inbound
+	toSerialize["openTracking"] = o.OpenTracking
+	toSerialize["clickTracking"] = o.ClickTracking
 	if !IsNil(o.TrackingSubdomain) {
 		toSerialize["trackingSubdomain"] = o.TrackingSubdomain
 	}
-	if !IsNil(o.TrackingStatus) {
-		toSerialize["trackingStatus"] = o.TrackingStatus
-	}
-	if !IsNil(o.TrackingFailureReason) {
-		toSerialize["trackingFailureReason"] = o.TrackingFailureReason
-	}
+	toSerialize["dnsRecords"] = o.DnsRecords
+	toSerialize["detail"] = o.Detail
+	toSerialize["createdAt"] = o.CreatedAt
 	return toSerialize, nil
 }
 
@@ -524,11 +321,14 @@ func (o *GetSendersResponseInner) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"sender",
+		"domain",
 		"status",
-		"lastSync",
+		"inbound",
+		"openTracking",
+		"clickTracking",
+		"dnsRecords",
+		"detail",
 		"createdAt",
-		"selector",
 	}
 
 	allProperties := make(map[string]interface{})

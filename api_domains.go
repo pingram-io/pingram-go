@@ -23,13 +23,13 @@ import (
 type DomainsAPIService service
 
 type ApiDomainsAddDomainRequest struct {
-	ctx                    context.Context
-	ApiService             *DomainsAPIService
-	postSendersRequestBody *PostSendersRequestBody
+	ctx               context.Context
+	ApiService        *DomainsAPIService
+	postDomainRequest *PostDomainRequest
 }
 
-func (r ApiDomainsAddDomainRequest) PostSendersRequestBody(postSendersRequestBody PostSendersRequestBody) ApiDomainsAddDomainRequest {
-	r.postSendersRequestBody = &postSendersRequestBody
+func (r ApiDomainsAddDomainRequest) PostDomainRequest(postDomainRequest PostDomainRequest) ApiDomainsAddDomainRequest {
+	r.postDomainRequest = &postDomainRequest
 	return r
 }
 
@@ -38,9 +38,9 @@ func (r ApiDomainsAddDomainRequest) Execute() ([]GetSendersResponseInner, *http.
 }
 
 /*
-DomainsAddDomain Start verification for a domain you already own
+DomainsAddDomain Add a domain
 
-Start verification for a domain you already own so Pingram can use it for email. Pass a bare domain (example.com) or subdomain (mail.example.com). This does not purchase, transfer, renew, or control the domain, does not edit DNS, and does not disable sending or receiving on other platforms. It saves the domain on this Pingram account and returns DNS records for you to publish. Required DKIM lets Pingram send email from addresses on this domain once verification completes. Optional inbound MX, once you publish it, routes that domain's inbound email to Pingram. This call only begins verification. Publish the records, then start verification in the dashboard or with the start-verification API. Adding a domain that is already on the account returns the existing records.
+Add a domain you already own. A subdomain such as mail.example.com is recommended. Mail from a subdomain is easier to deliver, and receiving mail there does not replace mail already arriving at the bare domain. This does not purchase, transfer, renew, or control the domain, does not edit DNS, and does not disable sending or receiving on other platforms. It saves the domain and returns it. Verification starts once the DKIM record is public. Publish the DKIM record so mail can be sent from addresses on this domain. When inbound is on, publishing the inbound MX routes that domain's inbound email to Pingram.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiDomainsAddDomainRequest
@@ -73,8 +73,8 @@ func (a *DomainsAPIService) DomainsAddDomainExecute(r ApiDomainsAddDomainRequest
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.postSendersRequestBody == nil {
-		return localVarReturnValue, nil, reportError("postSendersRequestBody is required and must be specified")
+	if r.postDomainRequest == nil {
+		return localVarReturnValue, nil, reportError("postDomainRequest is required and must be specified")
 	}
 
 	// to determine the Content-Type header
@@ -95,7 +95,143 @@ func (a *DomainsAPIService) DomainsAddDomainExecute(r ApiDomainsAddDomainRequest
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.postSendersRequestBody
+	localVarPostBody = r.postDomainRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: prefaceHTTPStatusWithApiJSONDetail(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v ApiErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = formatDecodeErrorMessage(localVarHTTPResponse.Status, localVarBody, err)
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v, localVarBody)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 402 {
+			var v ApiErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = formatDecodeErrorMessage(localVarHTTPResponse.Status, localVarBody, err)
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v, localVarBody)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 502 {
+			var v ApiErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = formatDecodeErrorMessage(localVarHTTPResponse.Status, localVarBody, err)
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v, localVarBody)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiDomainsCheckDomainRequest struct {
+	ctx        context.Context
+	ApiService *DomainsAPIService
+	sender     string
+}
+
+func (r ApiDomainsCheckDomainRequest) Execute() ([]GetSendersResponseInner, *http.Response, error) {
+	return r.ApiService.DomainsCheckDomainExecute(r)
+}
+
+/*
+DomainsCheckDomain Check a domain and refresh its status
+
+Check a domain already on this account and refresh its status. Returns the domain and its latest DNS status in our system. It does not return live DNS results as live DNS records take time to propagate to our system.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param sender Domain name (URL encoded)
+	@return ApiDomainsCheckDomainRequest
+*/
+func (a *DomainsAPIService) DomainsCheckDomain(ctx context.Context, sender string) ApiDomainsCheckDomainRequest {
+	return ApiDomainsCheckDomainRequest{
+		ApiService: a,
+		ctx:        ctx,
+		sender:     sender,
+	}
+}
+
+// Execute executes the request
+//
+//	@return []GetSendersResponseInner
+func (a *DomainsAPIService) DomainsCheckDomainExecute(r ApiDomainsCheckDomainRequest) ([]GetSendersResponseInner, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue []GetSendersResponseInner
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.DomainsCheckDomain")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/domains/{sender}/check"
+	localVarPath = strings.Replace(localVarPath, "{"+"sender"+"}", url.PathEscape(parameterValueToString(r.sender, "sender")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -178,10 +314,10 @@ func (r ApiDomainsDeleteDomainRequest) Execute() (*SuccessResponse, *http.Respon
 /*
 DomainsDeleteDomain Remove a sender domain from the account
 
-Remove a sending domain from this account. You can no longer send from it, and the tracking subdomain this account created for it stops serving opens, clicks, and unsubscribe for new mail.
+Remove a sending domain from this account. You can no longer send from it, and it no longer receives mail here. The tracking subdomain this account created for it stops serving opens, clicks, and unsubscribe for new mail.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param sender Sender domain (URL encoded)
+	@param sender Domain name (URL encoded)
 	@return ApiDomainsDeleteDomainRequest
 */
 func (a *DomainsAPIService) DomainsDeleteDomain(ctx context.Context, sender string) ApiDomainsDeleteDomainRequest {
@@ -313,7 +449,7 @@ func (r ApiDomainsListDomainsRequest) Execute() ([]GetSendersResponseInner, *htt
 /*
 DomainsListDomains List domains already added to this Pingram account for email
 
-List domains already added to this Pingram account for email. Each entry includes verification status and the DNS records Pingram expects you to publish. Does not search a registrar, purchase or transfer a domain, change DNS, or include domains that have not been added to this account.
+List domains already added to this Pingram account for email. Each entry includes whether you can send, whether the domain receives mail, whether tracked links use the domain, and a plain summary of how sending, receiving, and tracking stand. Does not search a registrar, purchase or transfer a domain, change DNS, or include domains that have not been added to this account.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiDomainsListDomainsRequest
@@ -433,27 +569,33 @@ func (a *DomainsAPIService) DomainsListDomainsExecute(r ApiDomainsListDomainsReq
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiDomainsStartDomainVerificationRequest struct {
-	ctx        context.Context
-	ApiService *DomainsAPIService
-	sender     string
+type ApiDomainsUpdateDomainRequest struct {
+	ctx                context.Context
+	ApiService         *DomainsAPIService
+	sender             string
+	patchDomainRequest *PatchDomainRequest
 }
 
-func (r ApiDomainsStartDomainVerificationRequest) Execute() ([]GetSendersResponseInner, *http.Response, error) {
-	return r.ApiService.DomainsStartDomainVerificationExecute(r)
+func (r ApiDomainsUpdateDomainRequest) PatchDomainRequest(patchDomainRequest PatchDomainRequest) ApiDomainsUpdateDomainRequest {
+	r.patchDomainRequest = &patchDomainRequest
+	return r
+}
+
+func (r ApiDomainsUpdateDomainRequest) Execute() ([]GetSendersResponseInner, *http.Response, error) {
+	return r.ApiService.DomainsUpdateDomainExecute(r)
 }
 
 /*
-DomainsStartDomainVerification Start domain verification
+DomainsUpdateDomain Update a domain
 
-Start verification for a domain already on this account, so you can send from addresses on it. Publish the DNS records first. This also checks the tracking subdomain and keeps setting it up. Call it again any time. If verification has already started, this still checks the tracking subdomain and returns the domain as it is now.
+Update inbound mail, open tracking, click tracking, or the tracking host on a domain already on this account. Leave a field out to keep its current value. Returns the domain.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param sender Sender domain (URL encoded)
-	@return ApiDomainsStartDomainVerificationRequest
+	@param sender Domain name (URL encoded)
+	@return ApiDomainsUpdateDomainRequest
 */
-func (a *DomainsAPIService) DomainsStartDomainVerification(ctx context.Context, sender string) ApiDomainsStartDomainVerificationRequest {
-	return ApiDomainsStartDomainVerificationRequest{
+func (a *DomainsAPIService) DomainsUpdateDomain(ctx context.Context, sender string) ApiDomainsUpdateDomainRequest {
+	return ApiDomainsUpdateDomainRequest{
 		ApiService: a,
 		ctx:        ctx,
 		sender:     sender,
@@ -463,28 +605,31 @@ func (a *DomainsAPIService) DomainsStartDomainVerification(ctx context.Context, 
 // Execute executes the request
 //
 //	@return []GetSendersResponseInner
-func (a *DomainsAPIService) DomainsStartDomainVerificationExecute(r ApiDomainsStartDomainVerificationRequest) ([]GetSendersResponseInner, *http.Response, error) {
+func (a *DomainsAPIService) DomainsUpdateDomainExecute(r ApiDomainsUpdateDomainRequest) ([]GetSendersResponseInner, *http.Response, error) {
 	var (
-		localVarHTTPMethod  = http.MethodPost
+		localVarHTTPMethod  = http.MethodPatch
 		localVarPostBody    interface{}
 		formFiles           []formFile
 		localVarReturnValue []GetSendersResponseInner
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.DomainsStartDomainVerification")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DomainsAPIService.DomainsUpdateDomain")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/domains/{sender}/start-verification"
+	localVarPath := localBasePath + "/domains/{sender}"
 	localVarPath = strings.Replace(localVarPath, "{"+"sender"+"}", url.PathEscape(parameterValueToString(r.sender, "sender")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if r.patchDomainRequest == nil {
+		return localVarReturnValue, nil, reportError("patchDomainRequest is required and must be specified")
+	}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
+	localVarHTTPContentTypes := []string{"application/json"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -500,6 +645,8 @@ func (a *DomainsAPIService) DomainsStartDomainVerificationExecute(r ApiDomainsSt
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
+	// body params
+	localVarPostBody = r.patchDomainRequest
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
